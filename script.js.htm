@@ -1,0 +1,698 @@
+<html>
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1251">
+<meta name=Generator content="Microsoft Word 15 (filtered)">
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:Calibri;
+	panose-1:2 15 5 2 2 2 4 3 2 4;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0cm;
+	margin-right:0cm;
+	margin-bottom:8.0pt;
+	margin-left:0cm;
+	line-height:107%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;}
+.MsoChpDefault
+	{font-family:"Calibri",sans-serif;}
+.MsoPapDefault
+	{margin-bottom:8.0pt;
+	line-height:107%;}
+@page WordSection1
+	{size:595.3pt 841.9pt;
+	margin:2.0cm 42.5pt 2.0cm 3.0cm;}
+div.WordSection1
+	{page:WordSection1;}
+-->
+</style>
+
+</head>
+
+<body lang=RU style='word-wrap:break-word'>
+
+<div class=WordSection1>
+
+<p class=MsoNormal><span lang=EN-US>// --- </span>Переменные<span lang=EN-US>
+---</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const cover =
+document.getElementById('cover');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const reader =
+document.getElementById('reader');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const pages = document.querySelectorAll('.page');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const contentElements =
+document.querySelectorAll('.page .content');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const prevPageBtn =
+document.getElementById('prevPageBtn');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const nextPageBtn =
+document.getElementById('nextPageBtn');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const currentPageSpan =
+document.getElementById('currentPage');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const totalPagesSpan =
+document.getElementById('totalPages');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const bookTitleSpan =
+document.getElementById('bookTitle');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const addBookBtn =
+document.getElementById('addBookBtn');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const fileInput =
+document.getElementById('fileInput');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const modalOverlay =
+document.getElementById('modalOverlay');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const closeModalBtn =
+document.getElementById('closeModalBtn');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>const fileError =
+document.getElementById('fileError');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal>// --- Состояние приложения ---</p>
+
+<p class=MsoNormal>let currentBookIndex = -1; // Индекс текущей книги (-1
+значит ни одна не открыта)</p>
+
+<p class=MsoNormal>let currentPageNum = 1; // Текущая страница (отображается на
+правой странице)</p>
+
+<p class=MsoNormal>let isTurning = false; // Флаг для блокировки двойного клика</p>
+
+<p class=MsoNormal><span lang=EN-US>let library =
+JSON.parse(localStorage.getItem('library')) || []; // </span>Загружаем библиотеку
+из<span lang=EN-US> localStorage</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>// --- </span>Функции управления<span
+lang=EN-US> UI ---</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function showReader() {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   cover.style.display = 'none';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   reader.style.display = 'flex';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>}</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function showCover() {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   reader.style.display = 'none';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   cover.style.display = 'block';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>}</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function showModal() {
+modalOverlay.classList.add('active'); }</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function hideModal() {
+modalOverlay.classList.remove('active'); fileError.textContent = '';
+fileInput.value = ''; }</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal>// --- Функции работы с книгой ---</p>
+
+<p class=MsoNormal>function loadBook(index) {</p>
+
+<p class=MsoNormal>   <span lang=EN-US>if (index &lt; 0 || index &gt;=
+library.length) return showCover();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   currentBookIndex = index;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   const book = library[index];</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   bookTitleSpan.textContent = book.title
+|| '</span>Без названия<span lang=EN-US>';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>// Разбиваем текст книги на
+&quot;страницы&quot;. Одна страница вмещает ~2500 символов.</p>
+
+<p class=MsoNormal>   const pageSize = 2500;</p>
+
+<p class=MsoNormal>   <span lang=EN-US>const allPagesText = [];</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   for (let i = 0; i &lt;
+book.content.length; i += pageSize) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>     
+allPagesText.push(book.content.slice(i, i + pageSize));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>}</p>
+
+<p class=MsoNormal>   </p>
+
+<p class=MsoNormal>   // Сохраняем страницы в data-атрибуте для быстрого
+доступа</p>
+
+<p class=MsoNormal>   <span lang=EN-US>pages[1].dataset.pages =
+JSON.stringify(allPagesText);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>currentPageNum = book.lastPage ||
+1; // Восстанавливаем последнюю открытую страницу</p>
+
+<p class=MsoNormal>   </p>
+
+<p class=MsoNormal>   <span lang=EN-US>updatePageDisplay();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>}</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function updatePageDisplay() {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   if (currentBookIndex === -1) return
+showCover();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   const allPagesText =
+JSON.parse(pages[1].dataset.pages);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   // </span>Проверяем границы страницы</p>
+
+<p class=MsoNormal><span lang=EN-US>   if (currentPageNum &gt;
+allPagesText.length) currentPageNum = allPagesText.length;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>if (currentPageNum &lt; 1)
+currentPageNum = 1;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>   // Обновляем информацию о страницах</p>
+
+<p class=MsoNormal>   <span lang=EN-US>totalPagesSpan.textContent = allPagesText.length;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   currentPageSpan.textContent =
+currentPageNum;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>// Показываем текст на правой
+странице</p>
+
+<p class=MsoNormal>   contentElements[1].innerHTML =
+allPagesText[currentPageNum - 1];</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>   // Показываем текст на левой странице (предыдущая), если
+она есть</p>
+
+<p class=MsoNormal>   <span lang=EN-US>if (currentPageNum &gt; 1) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      contentElements[0].innerHTML =
+allPagesText[currentPageNum - 2];</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span>pages[0].classList.add('active');
+// Показываем левую страницу</p>
+
+<p class=MsoNormal>      pages[1].classList.add('active'); // Показываем правую
+страницу</p>
+
+<p class=MsoNormal>      pages.forEach(p =&gt; p.classList.remove('turning'));
+// Сбрасываем анимацию поворота</p>
+
+<p class=MsoNormal>      <span lang=EN-US>pages[1].style.transformOrigin =
+'left center';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[1].style.transform =
+'rotateY(0deg)';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[0].style.transformOrigin =
+'right center';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[0].style.transform =
+'rotateY(0deg)';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      // </span>Сохраняем прогресс чтения</p>
+
+<p class=MsoNormal><span lang=EN-US>      library[currentBookIndex].lastPage =
+currentPageNum;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      localStorage.setItem('library',
+JSON.stringify(library));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span>// Если мы на последней
+странице, правая страница должна быть &quot;перевернута&quot;</p>
+
+<p class=MsoNormal>      <span lang=EN-US>if (currentPageNum ===
+allPagesText.length) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         pages[1].style.transformOrigin =
+'right center';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         pages[1].style.transform = 'rotateY(90deg)';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span>}</p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      // Если мы на второй странице, левая должна быть
+&quot;перевернута&quot;</p>
+
+<p class=MsoNormal>      <span lang=EN-US>if (currentPageNum === 2) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         pages[0].style.transformOrigin =
+'right center';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         pages[0].style.transform =
+'rotateY(90deg)';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span>}</p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>} else { // Если мы на первой странице, левая прячется</p>
+
+<p class=MsoNormal>      <span lang=EN-US>pages[1].classList.add('active');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[1].classList.remove('turning');</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[1].style.transformOrigin =
+'left center';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[1].style.transform =
+'rotateY(0deg)';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      pages[0].classList.remove('active');
+// </span>Скрываем левую страницу</p>
+
+<p class=MsoNormal><span lang=EN-US>      contentElements[0].innerHTML = '';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      // </span>Сохраняем прогресс чтения</p>
+
+<p class=MsoNormal><span lang=EN-US>      library[currentBookIndex].lastPage =
+currentPageNum;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      localStorage.setItem('library',
+JSON.stringify(library));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   }</span></p>
+
+<p class=MsoNormal><span lang=EN-US>}</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>// --- </span>Логика перелистывания<span
+lang=EN-US> ---</span></p>
+
+<p class=MsoNormal><span lang=EN-US>function turnPage(direction) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>if (isTurning) return false; //
+Блокируем повторное нажатие во время анимации</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>   <span lang=EN-US>const allPagesText =
+JSON.parse(pages[1].dataset.pages);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   if ((direction === 'next' &amp;&amp;
+currentPageNum &gt;= allPagesText.length) ||</span></p>
+
+<p class=MsoNormal><span lang=EN-US>       (direction === 'prev' &amp;&amp;
+currentPageNum &lt;= 1)) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>          return false; // </span>Достигли конца
+или начала книги</p>
+
+<p class=MsoNormal><span lang=EN-US>       }</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   isTurning = true;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   if (direction === 'next') currentPageNum++;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   if (direction === 'prev')
+currentPageNum--;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   // </span>Запускаем анимацию поворота обеих
+страниц</p>
+
+<p class=MsoNormal><span lang=EN-US>   pages.forEach(page =&gt;
+page.classList.add('turning'));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>// После окончания анимации
+обновляем контент и сбрасываем флаг</p>
+
+<p class=MsoNormal>   setTimeout(() =&gt; {</p>
+
+<p class=MsoNormal>       updatePageDisplay();</p>
+
+<p class=MsoNormal>       isTurning = false;</p>
+
+<p class=MsoNormal>       </p>
+
+<p class=MsoNormal>       // Небольшой хак для корректного отображения на
+мобильных устройствах после анимации</p>
+
+<p class=MsoNormal>       window.scrollTo(0, 1);</p>
+
+<p class=MsoNormal>       </p>
+
+<p class=MsoNormal>       // Сохраняем прогресс после перелистывания</p>
+
+<p class=MsoNormal>       <span lang=EN-US>library[currentBookIndex].lastPage =
+currentPageNum;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>       localStorage.setItem('library',
+JSON.stringify(library));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal><span lang=EN-US>       </span></p>
+
+<p class=MsoNormal>}, 650); // Длительность анимации из CSS + небольшой запас</p>
+
+<p class=MsoNormal>return true; // Успешное перелистывание</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>// --- Логика загрузки файла ---</p>
+
+<p class=MsoNormal><span lang=EN-US>addBookBtn.addEventListener('click',
+showModal);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>closeModalBtn.addEventListener('click',
+hideModal);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>modalOverlay.addEventListener('click', (e)
+=&gt; e.target === modalOverlay &amp;&amp; hideModal());</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>fileInput.addEventListener('change', async
+(event) =&gt; {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   const file = event.target.files[0];</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   if (!file) return hideModal();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   fileError.textContent = '</span>Загрузка<span
+lang=EN-US>...';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   try {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      const textContent = await
+file.text();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      const newBook = {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         title:
+file.name.replace(/\.[^/.]+$/, &quot;&quot;), // </span>Убираем расширение из названия
+файла</p>
+
+<p class=MsoNormal><span lang=EN-US>         content: textContent,</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         lastPage: 1,</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         dateAdded: new
+Date().toISOString()</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      };</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      library.push(newBook);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      localStorage.setItem('library',
+JSON.stringify(library));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span>hideModal();</p>
+
+<p class=MsoNormal>      fileError.textContent = '';</p>
+
+<p class=MsoNormal>      </p>
+
+<p class=MsoNormal>      // Открываем только что добавленную книгу</p>
+
+<p class=MsoNormal>      <span lang=EN-US>currentBookIndex = library.length -
+1;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      loadBook(currentBookIndex);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      showReader();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      </span></p>
+
+<p class=MsoNormal><span lang=EN-US>} catch (error) {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      console.error(error);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      fileError.textContent = '</span>Ошибка
+при чтении файла<span lang=EN-US>.';</span></p>
+
+<p class=MsoNormal><span lang=EN-US>} finally {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      fileInput.value = ''; // </span>Очищаем
+поле выбора файла после загрузки</p>
+
+<p class=MsoNormal><span lang=EN-US>}</span></p>
+
+<p class=MsoNormal><span lang=EN-US>});</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>// --- </span>Обработчики событий<span
+lang=EN-US> ---</span></p>
+
+<p class=MsoNormal><span lang=EN-US>prevPageBtn.addEventListener('click', ()
+=&gt; turnPage('prev'));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>nextPageBtn.addEventListener('click', ()
+=&gt; turnPage('next'));</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>&nbsp;</span></p>
+
+<p class=MsoNormal><span lang=EN-US>// --- </span>Инициализация при загрузке страницы<span
+lang=EN-US> ---</span></p>
+
+<p class=MsoNormal><span lang=EN-US>document.addEventListener('DOMContentLoaded',
+() =&gt; {</span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span></p>
+
+<p class=MsoNormal><span lang=EN-US>   </span>if (library.length &gt; 0) {</p>
+
+<p class=MsoNormal>      // Если в библиотеке есть книги, открываем последнюю
+добавленную<span lang=EN-US>.</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      loadBook(library.length - 1);</span></p>
+
+<p class=MsoNormal><span lang=EN-US>      showReader();</span></p>
+
+<p class=MsoNormal><span lang=EN-US>         </span></p>
+
+<p class=MsoNormal>} else {</p>
+
+<p class=MsoNormal>      showCover();</p>
+
+<p class=MsoNormal>}</p>
+
+<p class=MsoNormal>});</p>
+
+</div>
+
+</body>
+
+</html>
